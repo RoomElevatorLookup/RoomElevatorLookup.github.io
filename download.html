@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123456"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Elevator"><title>Room Elevator Lookup — Android App Download</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f2f52;color:#111}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+h1{font-size:26px;margin:2px 0 4px;color:#123456}.sub{color:#555;font-size:14px;margin-bottom:12px;line-height:1.5}
+.dl{display:block;width:100%;font-size:20px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#2e7d32;color:#fff;cursor:pointer;text-align:center}
+.dl:disabled{background:#8aa58d}
+.status{font-size:14px;color:#234;background:#eef4fb;border:1px solid #b9cfe6;border-radius:10px;padding:10px 12px;margin:12px 0;line-height:1.5}
+ol{font-size:16px;line-height:1.6;padding-left:22px}
+.sec{background:#123456;color:#fff;font-weight:700;padding:9px 12px;border-radius:8px;margin:16px 0 8px}
+p{font-size:15px;line-height:1.55}
+a{color:#123456;font-weight:700}
+.foot{color:#d7e6f5;font-size:12px;margin:14px 2px;line-height:1.5}
+.foot a{color:#9fc7f2}
+</style></head>
+<body><div class="wrap"><div class="card">
+<h1>Room Elevator Lookup</h1>
+<div class="sub">Android app download — Mercy Hospital room &rarr; elevator. Works completely offline, no sign-in, nothing you type is sent anywhere. Version 1.0 &bull; 22 KB.</div>
+<button class="dl" id="dlBtn">Download the Android app</button>
+<div class="status" id="status">Tap the green button. The app file (Room-Elevator-Lookup.apk) will download to this phone.</div>
+<div class="sec">After it downloads</div>
+<ol>
+<li>Tap the downloaded file (or open Downloads and tap <b>Room-Elevator-Lookup.apk</b>).</li>
+<li>If your phone asks, allow <b>Install unknown apps</b> for your browser, then tap <b>Install</b>.</li>
+<li>If Play Protect warns, tap <b>More details &rarr; Install anyway</b> — that warning is only because the app is not from the Play Store.</li>
+<li>Open <b>Room Elevator Lookup</b> from your home screen and type a room number.</li>
+</ol>
+<div class="sec">No-download option</div>
+<p>On Android Chrome you can skip the file: open the <a href="./">Room Elevator Lookup</a>, tap the <b>&#8942;</b> menu, then <b>Install and create shortcut</b> (or <b>Install app</b>). Open it once with internet and it works offline after that.</p>
+<p>iPhone: open the <a href="./">Room Elevator Lookup</a> in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+</div>
+<div class="foot">Source: LAWSON # 233152 &bull; SPR_18839 (8/13/14). Trimmed working copy: 1st Floor, Entrance, NICU, Chapel, and Labor &amp; Delivery removed. Recents and favorites stay on your own phone only. <a href="./">Back to the lookup</a></div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('dlBtn');
+  var status=document.getElementById('status');
+  function fail(msg){ status.textContent=msg; btn.disabled=false; btn.textContent='Download the Android app'; }
+  btn.addEventListener('click', function(){
+    btn.disabled=true; btn.textContent='Downloading…'; status.textContent='Getting the app file…';
+    fetch('Room-Elevator-Lookup.apk.b64').then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.text();
+    }).then(function(t){
+      var b64=t.replace(/\s+/g,'');
+      if(b64.indexOf('UEsDB')!==0 || b64.length<10000){ throw new Error('bad file'); }
+      var bin=atob(b64); var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++){ bytes[i]=bin.charCodeAt(i); }
+      if(bytes[0]!==0x50 || bytes[1]!==0x4B){ throw new Error('bad zip'); }
+      var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a'); a.href=url; a.download='Room-Elevator-Lookup.apk';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      status.textContent='Download started. When it finishes, tap Room-Elevator-Lookup.apk to install — steps are below.';
+      btn.disabled=false; btn.textContent='Download the Android app again';
+    }).catch(function(){
+      fail('The download did not go through — check your connection and tap the button again. Or use the no-download option below: Chrome ⋮ menu → Install and create shortcut.');
+    });
+  });
+  if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script></body></html>
